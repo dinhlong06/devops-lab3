@@ -62,7 +62,31 @@ Ba rule nằm trong prometheus-rules.yaml. Để thử Lab03CatalogHigh5xx, bơm
 '@ | kubectl --context kind-nt548 -n lab03 exec -i deployment/frontend -- node
 ```
 
-Trong lúc tạo lỗi, mở Alerts ở Prometheus và Alertmanager, kiểm tra Lab03CatalogHigh5xx chuyển sang Firing. Khi có webhook Slack và tài khoản SMTP, chạy `./configure-alertmanager.ps1` trong PowerShell. Script lưu webhook và mật khẩu vào Kubernetes Secret, sau đó tạo AlertmanagerConfig tham chiếu tên Secret và key. Chạy lại bài thử 503 và xác nhận thông báo xuất hiện ở cả hai kênh.
+Trong lúc tạo lỗi, mở Alerts ở Prometheus và Alertmanager rồi kiểm tra Lab03CatalogHigh5xx chuyển sang Firing.
+
+### Cấu hình Slack và Gmail bằng YAML
+
+Sao chép hai file mẫu sang file local rồi điền thông tin. Cả hai file local đã được Git bỏ qua.
+
+```
+Copy-Item alertmanager-secret.example.yaml alertmanager-secret.local.yaml
+Copy-Item alertmanager-config.example.yaml alertmanager-config.local.yaml
+notepad alertmanager-secret.local.yaml
+notepad alertmanager-config.local.yaml
+```
+
+Trong file Secret, điền webhook Slack và Gmail App Password ở stringData. Trong file AlertmanagerConfig, điền tên kênh và các địa chỉ gửi, nhận. Giữ nguyên tên Secret và hai key để Alertmanager tham chiếu đúng.
+
+Nếu cluster mới chưa có Secret, chạy lệnh create dưới đây. Nếu Secret đã tồn tại, dùng lệnh replace với cùng file và tên Secret.
+
+```
+kubectl --context kind-nt548 create -f alertmanager-secret.local.yaml
+# Dùng lệnh này khi Secret đã tồn tại
+# kubectl --context kind-nt548 replace -f alertmanager-secret.local.yaml
+kubectl --context kind-nt548 apply -f alertmanager-config.local.yaml
+```
+
+Chạy lại bài thử 503. Kiểm tra thông báo trong kênh Slack đã chọn và hộp thư nhận Gmail. Chỉ đưa hai file example lên GitHub.
 
 ## Truy cập ba giao diện qua HTTPS
 

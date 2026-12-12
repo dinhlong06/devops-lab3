@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: lab03-notifications
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  route:
+    receiver: slack-and-email
+    matchers:
+      - name: alertname
+        matchType: "=~"
+        value: "Lab03.*"
+    groupBy: [alertname]
+    groupWait: 5s
+    groupInterval: 1m
+    repeatInterval: 1h
+  receivers:
+    - name: slack-and-email
+      slackConfigs:
+        - channel: "#lab-alerts"
+          apiURL:
+            name: lab03-alert-credentials
+            key: slack-webhook
+          sendResolved: true
+      emailConfigs:
+        - smarthost: "smtp.gmail.com:587"
+          authUsername: "sender@example.com"
+          authPassword:
+            name: lab03-alert-credentials
+            key: smtp-password
+          from: "sender@example.com"
+          to: "recipient@example.com"
+          requireTLS: true
+          sendResolved: true

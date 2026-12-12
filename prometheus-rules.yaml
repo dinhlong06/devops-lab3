@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: lab03-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: lab03
+      rules:
+        - alert: Lab03CatalogDown
+          expr: up{namespace="lab03",service="catalog"} == 0 or absent(up{namespace="lab03",service="catalog"})
+          for: 45s
+          labels:
+            severity: critical
+          annotations:
+            summary: Catalog is down
+            description: Prometheus cannot scrape the catalog service.
+        - alert: Lab03CatalogHigh5xx
+          expr: |
+            sum(rate(http_requests_total{app="catalog",status=~"5.."}[1m]))
+            / sum(rate(http_requests_total{app="catalog"}[1m])) > 0.2
+          for: 30s
+          labels:
+            severity: warning
+          annotations:
+            summary: Catalog has a high HTTP error rate
+            description: More than 20% of catalog requests are returning HTTP 5xx.
+        - alert: Lab03NodeHighCPU
+          expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Node CPU usage is high
+            description: 'Node {{ $labels.instance }} CPU usage is above 90%.'

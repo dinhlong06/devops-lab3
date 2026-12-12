@@ -1,0 +1,22 @@
+# kube-prometheus-stack chart version: 96.2.1
+grafana:
+  defaultDashboardsEnabled: false
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
+
+prometheus:
+  prometheusSpec:
+    evaluationInterval: 15s
+    scrapeInterval: 15s
+
+alertmanager:
+  alertmanagerSpec:
+    alertmanagerConfigSelector:
+      matchLabels:
+        release: monitoring
+    alertmanagerConfigMatcherStrategy:
+      type: None

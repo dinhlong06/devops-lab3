@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: catalog
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [lab03]
+  selector:
+    matchLabels:
+      app: catalog
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

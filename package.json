@@ -1,0 +1,17 @@
+{
+  "name": "lab03-microservices",
+  "version": "1.0.0",
+  "description": "",
+  "main": "catalog.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prometheus-io/client": "^0.16.1",
+    "express": "^5.3.0"
+  }
+}
